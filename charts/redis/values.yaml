@@ -1,0 +1,60 @@
+namespace: roboshop
+name: redis
+
+replicaCount: 1
+
+image:
+  repository: krishna226/redis
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+  
+labels:
+  project: roboshop
+  component: redis
+  tier: db
+
+service:
+  name: redis-headless
+  clusterIP: None
+  port: 6379
+  targetPort: 6379
+
+storage:
+  name: redis-data
+  mountPath: /data
+  size: 1Gi
+  storageClassName: "roboshop-ebs"
+  accessMode: ReadWriteOnce
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+probes:
+  startup:
+    tcpSocket:
+      port: 6379
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 30
+    successThreshold: 1
+
+  readiness:
+    tcpSocket:
+      port: 6379
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+    successThreshold: 1
+
+  liveness:
+    tcpSocket:
+      port: 6379
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+    successThreshold: 1

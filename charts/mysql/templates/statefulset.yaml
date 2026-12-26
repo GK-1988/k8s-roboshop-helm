@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    project: {{ .Values.labels.project }}
+    component: {{ .Values.labels.component }}
+    tier: {{ .Values.labels.tier }}
+spec:
+  serviceName: {{ .Values.service.name }}
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      project: {{ .Values.labels.project }}
+      component: {{ .Values.labels.component }}
+      tier: {{ .Values.labels.tier }}
+  template:
+    metadata:
+      labels:
+        project: {{ .Values.labels.project }}
+        component: {{ .Values.labels.component }}
+        tier: {{ .Values.labels.tier }}
+    spec:
+      containers:
+        - name: {{ .Values.name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+          volumeMounts:
+            - name: {{ .Values.storage.name }}
+              mountPath: {{ .Values.storage.mountPath }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+            
+          startupProbe:
+            {{- toYaml .Values.probes.startup | nindent 12 }}
+
+          readinessProbe:
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
+
+          livenessProbe:
+            {{- toYaml .Values.probes.liveness | nindent 12 }}
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Values.storage.name }}
+      spec:
+        accessModes:
+          - {{ .Values.storage.accessMode }}
+        storageClassName: {{ .Values.storage.storageClassName | quote }}
+        resources:
+          requests:
+            storage: {{ .Values.storage.size }}

@@ -1,0 +1,60 @@
+namespace: roboshop
+name: rabbitmq
+
+replicaCount: 1
+
+image:
+  repository: krishna226/rabbitmq
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+  
+labels:
+  project: roboshop
+  component: rabbitmq
+  tier: db
+
+service:
+  name: rabbitmq-headless
+  clusterIP: None
+  port: 5672
+  targetPort: 5672
+
+storage:
+  name: rabbitmq-data
+  mountPath: /data/db
+  size: 1Gi
+  storageClassName: "roboshop-ebs"
+  accessMode: ReadWriteOnce
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+probes:
+  startup:
+    tcpSocket:
+      port: 5672
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 30
+    successThreshold: 1
+
+  readiness:
+    tcpSocket:
+      port: 5672
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+    successThreshold: 1
+
+  liveness:
+    tcpSocket:
+      port: 5672
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+    successThreshold: 1
