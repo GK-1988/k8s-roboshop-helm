@@ -21,7 +21,7 @@ service:
 
 storage:
   name: mysql-data
-  mountPath: /data/db
+  mountPath: /var/lib/mysql # mysql database directory
   size: 1Gi
   storageClassName: "roboshop-ebs"
   accessMode: ReadWriteOnce
@@ -58,7 +58,7 @@ probes:
     timeoutSeconds: 3
     failureThreshold: 3
     successThreshold: 1
-    
+
   secrets:
     name: mysql
     allowEmptyPassword: "yes"
