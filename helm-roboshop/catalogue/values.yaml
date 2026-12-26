@@ -1,8 +1,8 @@
 replicaCount: 2
 
 image:
-  repository: nginx
-  tag: "1.26"
+  repository: krishna226/catalogue
+  tag: "1.0.0"
   pullPolicy: IfNotPresent
 
 service:
