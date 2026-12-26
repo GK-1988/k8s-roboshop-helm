@@ -1,6 +1,6 @@
 apiVersion: v2
 name: mongodb
-description: A Helm chart for mongodb component in roboshop project
+description: A Helm chart of Mongodb database for Roboshop Project
 type: application
 version: 0.1.0
 appVersion: "1.0.0"
