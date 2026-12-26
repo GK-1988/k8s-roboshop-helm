@@ -58,3 +58,7 @@ probes:
     timeoutSeconds: 3
     failureThreshold: 3
     successThreshold: 1
+    
+  secrets:
+    name: mysql
+    allowEmptyPassword: "yes"
