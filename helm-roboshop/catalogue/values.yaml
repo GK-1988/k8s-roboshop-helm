@@ -6,17 +6,17 @@ image:
   pullPolicy: IfNotPresent
 
 service:
-  type: clusterIP
+  type: ClusterIP
   port: 80
 
 resources:
   requests:
     cpu: 100m
-    memory: 128mi
+    memory: 128Mi
   limits:
     cpu: 200m
-    memory: 256mi
+    memory: 256Mi
 
-    
+
 
 
