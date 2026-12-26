@@ -28,27 +28,27 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.service.targetPort }}
+          envFrom:
+            - secretRef:
+                name: {{ (.Values.secrets | default dict).name | default "mysql" }}
           volumeMounts:
             - name: {{ .Values.storage.name }}
               mountPath: {{ .Values.storage.mountPath }}
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
-            
+            {{- toYaml .Values.resources | nindent 8 }}
           startupProbe:
-            {{- toYaml .Values.probes.startup | nindent 12 }}
-
+            {{- toYaml .Values.probes.startup | nindent 8 }}
           readinessProbe:
-            {{- toYaml .Values.probes.readiness | nindent 12 }}
-
+            {{- toYaml .Values.probes.readiness | nindent 8 }}
           livenessProbe:
-            {{- toYaml .Values.probes.liveness | nindent 12 }}
-  volumeClaimTemplates:
-    - metadata:
-        name: {{ .Values.storage.name }}
-      spec:
-        accessModes:
-          - {{ .Values.storage.accessMode }}
-        storageClassName: {{ .Values.storage.storageClassName | quote }}
-        resources:
-          requests:
-            storage: {{ .Values.storage.size }}
+            {{- toYaml .Values.probes.liveness | nindent 8 }}
+      volumeClaimTemplates:
+        - metadata:
+            name: {{ .Values.storage.name }}
+          spec:
+            accessModes:
+              - {{ .Values.storage.accessMode }}
+            storageClassName: {{ .Values.storage.storageClassName | quote }}
+            resources:
+              requests:
+                storage: {{ .Values.storage.size }}
