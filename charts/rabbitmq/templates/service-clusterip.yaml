@@ -1,0 +1,20 @@
+{{- if (dig "clusterIpService" "enabled" true .Values) }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    component: {{ .Release.Name }}
+    project: roboshop
+    tier: db
+spec:
+  type: ClusterIP
+  selector:
+    component: {{ .Release.Name }}
+  ports:
+    - name: {{ .Values.service.portName | default "db" }}
+      port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.port }}
+      protocol: TCP
+{{- end }}

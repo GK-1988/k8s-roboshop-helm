@@ -1,4 +1,4 @@
-{{- if .Values.clusterIpService.enabled | default true }}
+{{- if (dig "clusterIpService" "enabled" true .Values) }}
 apiVersion: v1
 kind: Service
 metadata:
