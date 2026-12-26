@@ -9,6 +9,6 @@ spec:
     selector:
         app: {{ .Release.Name }}
     ports:
-    - port: {{ .Values.service.port }} # service port
-        targetPort: 80 #contaier port
-        protocol: TCP
+     - port: {{ .Values.service.port }} # service port
+       targetPort: 80 #contaier port
+       protocol: TCP
