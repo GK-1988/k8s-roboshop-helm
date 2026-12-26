@@ -18,6 +18,10 @@ service:
   clusterIP: None
   port: 5672
   targetPort: 5672
+  portName: rabbitmq
+
+clusterIpService:
+  enabled: true
 
 storage:
   name: rabbitmq-data

@@ -18,6 +18,10 @@ service:
   clusterIP: None
   port: 27017
   targetPort: 27017
+  portName: mongodb
+
+clusterIpService:
+  enabled: tue
 
 storage:
   name: mongodb-data
@@ -58,3 +62,6 @@ probes:
     timeoutSeconds: 3
     failureThreshold: 3
     successThreshold: 1
+
+ 
+

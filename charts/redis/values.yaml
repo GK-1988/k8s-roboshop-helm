@@ -18,6 +18,10 @@ service:
   clusterIP: None
   port: 6379
   targetPort: 6379
+  portName: redis
+
+clusterIpService:
+  enabled: true
 
 storage:
   name: redis-data

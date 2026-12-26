@@ -18,6 +18,10 @@ service:
   clusterIP: None
   port: 3306
   targetPort: 3306
+  portName: mysql
+
+clusterIpService:
+  enabled: true
 
 storage:
   name: mysql-data
