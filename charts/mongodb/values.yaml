@@ -14,6 +14,7 @@ labels:
   tier: db
 
 service:
+  name: mongodb-headless
   clusterIP: None
   port: 27017
   targetPort: 27017
