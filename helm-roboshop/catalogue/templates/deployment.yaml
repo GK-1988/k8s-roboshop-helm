@@ -1,27 +1,42 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Release.Name }}
+  name: {{ .Values.name }}
+  namespace: {{ .Values.namespace }}
   labels:
-    app: {{ .Chart.Name }}
+    project: {{ .Values.labels.project }}
+    component: {{ .Values.labels.component }}
+    tier: {{ .Values.labels.tier }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: {{ .Release.Name }}
+      project: {{ .Values.labels.project }}
+      component: {{ .Values.labels.component }}
+      tier: {{ .Values.labels.tier }}
   template:
     metadata:
       labels:
-        app: {{ .Release.Name }}
+        project: {{ .Values.labels.project }}
+        component: {{ .Values.labels.component }}
+        tier: {{ .Values.labels.tier }}
     spec:
       containers:
-        - name: {{ .Chart.Name }}
+        - name: {{ .Values.name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
-            - containerPort: 80
+            - name: {{ .Values.service.portName | default "http" }}
+              containerPort: {{ .Values.service.targetPort }}
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.name }}
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
-
-
-
+            {{- toYaml .Values.resources | nindent 16 }}
+          startupProbe:
+            {{- toYaml .Values.startupProbe | nindent 16 }}
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 16 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 16 }}
