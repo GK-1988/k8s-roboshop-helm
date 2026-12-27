@@ -35,13 +35,13 @@ spec:
             - name: {{ .Values.storage.name }}
               mountPath: {{ .Values.storage.mountPath }}
           resources:
-            {{- toYaml .Values.resources | nindent 8 }}
+            {{- toYaml .Values.resources | nindent 12 }}
           startupProbe:
-            {{- toYaml .Values.probes.startup | nindent 8 }}
+            {{- toYaml .Values.probes.startup | nindent 12 }}
           readinessProbe:
-            {{- toYaml .Values.probes.readiness | nindent 8 }}
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
           livenessProbe:
-            {{- toYaml .Values.probes.liveness | nindent 8 }}
+            {{- toYaml .Values.probes.liveness | nindent 12 }}
       volumeClaimTemplates:
         - metadata:
             name: {{ .Values.storage.name }}
