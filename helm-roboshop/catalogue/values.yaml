@@ -1,5 +1,7 @@
 namespace: roboshop
 
+name: catalogue
+
 replicaCount: 1
 
 image:
