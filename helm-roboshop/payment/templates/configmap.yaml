@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Values.namespace | default .Release.Namespace }}
+data:
+  MONGO_URL: {{ .Values.config.MONGO_URL | quote }}
+  REDIS_URL: {{ .Values.config.REDIS_URL | quote }}
+
+
+
