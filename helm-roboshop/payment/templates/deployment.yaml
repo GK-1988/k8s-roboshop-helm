@@ -32,7 +32,7 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ .Values.name }}
-            - secretKeyRef:
+            - secretRef:
                 name: {{ .Values.name }}-secret
           resources:
             {{- toYaml .Values.resources | nindent 16 }}
