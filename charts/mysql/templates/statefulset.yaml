@@ -42,13 +42,13 @@ spec:
             {{- toYaml .Values.probes.readiness | nindent 12 }}
           livenessProbe:
             {{- toYaml .Values.probes.liveness | nindent 12 }}
-volumeClaimTemplates:
-  - metadata:
-      name: {{ .Values.storage.name }}
-    spec:
-      accessModes:
-        - {{ .Values.storage.accessMode }}
-      storageClassName: {{ .Values.storage.storageClassName | quote }}
-      resources:
-        requests:
-          storage: {{ .Values.storage.size }}
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Values.storage.name }}
+      spec:
+        accessModes:
+          - {{ .Values.storage.accessMode }}
+        storageClassName: {{ .Values.storage.storageClassName | quote }}
+        resources:
+          requests:
+            storage: {{ .Values.storage.size }}
