@@ -1,0 +1,71 @@
+namespace: roboshop
+
+name: shipping
+
+replicaCount: 1
+
+image:
+  repository: krishna226/shipping
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+labels:
+  project: roboshop
+  component: shipping
+  tier: app
+
+service:
+  name: shipping
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  portName: http
+
+config:
+  CART_ENDPOINT: "cart:8080"
+  DB_HOST: "mysql"
+  DB_USER: "shipping"
+
+secret:
+  DB_PASSWORD: "RoboShop@1"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  failureThreshold: 30
+  periodSeconds: 10
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  failureThreshold: 3
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  failureThreshold: 3
+  periodSeconds: 10
+  initialDelaySeconds: 5    
+
+
+
+
