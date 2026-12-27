@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    project: {{ .Values.labels.project }}
+    component: {{ .Values.labels.component }}
+    tier: {{ .Values.labels.tier }}
+data:
+  REDIS_HOST: {{ .Values.config.redisHost | quote }}
+  CATALOGUE_HOST: {{ .Values.config.catalogueHost | quote }}
+  CATALOGUE_PORT: {{ .Values.config.cataloguePort | quote }}

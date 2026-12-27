@@ -1,0 +1,59 @@
+name: cart
+namespace: roboshop
+
+replicaCount: 1
+
+image:
+  repository: krishna226/cart
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+  
+labels:
+  project: roboshop
+  component: cart
+  tier: db
+
+service:
+  name: cart
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  portName: http
+
+config:
+  redisHost: redis
+  catalogueHost: catalogue
+  cataloguePort: 8080
+
+clusterIpService:
+  enabled: true
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "128Mi"
+  limits:
+    cpu: "200m"
+    memory: "256Mi"
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  failureThreshold: 30 # if it fails for 30 times, then app is not able to start
+  periodSeconds: 10
+# this is for restarting if something wrong
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  failureThreshold: 3
+  periodSeconds: 10
+# this removes pod from service endpoint, if readiness is failed
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  failureThreshold: 3
+  periodSeconds: 10
+  initialDelaySeconds: 5
