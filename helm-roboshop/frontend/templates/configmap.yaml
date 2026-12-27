@@ -3,9 +3,98 @@ kind: ConfigMap
 metadata:
   name: {{ .Values.name }}
   namespace: {{ .Values.namespace | default .Release.Namespace }}
+  labels:
+    project: {{ .Values.labels.project }}
+    component: {{ .Values.labels.component }}
+    tier: {{ .Values.labels.tier }}
 data:
-  MONGO_URL: {{ .Values.config.MONGO_URL | quote }}
-  REDIS_URL: {{ .Values.config.REDIS_URL | quote }}
+  nginx.conf: |
+    user nginx;
+    worker_processes auto;
+    error_log /var/log/nginx/error.log notice;
+    pid /run/nginx.pid;
 
+    events {
+        worker_connections 1024;
+    }
 
+    http {
+        log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
+                          '$status $body_bytes_sent "$http_referer" '
+                          '"$http_user_agent" "$http_x_forwarded_for" $request_id';
 
+        access_log  /var/log/nginx/access.log  main;
+
+        sendfile            on;
+        tcp_nopush          on;
+        keepalive_timeout   65;
+        types_hash_max_size 4096;
+
+        include             /etc/nginx/mime.types;
+        default_type        application/octet-stream;
+
+        server_tokens off;
+
+        gzip on;
+        gzip_types text/css application/javascript application/json image/svg+xml;
+        gzip_min_length 1024;
+
+        server {
+            listen       80;
+            listen       [::]:80;
+            server_name  _;
+            root         /usr/share/nginx/html;
+
+            add_header X-Request-Id $request_id always;
+            add_header X-Content-Type-Options nosniff always;
+            add_header X-Frame-Options SAMEORIGIN always;
+            add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+            proxy_http_version 1.1;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Request-Id      $request_id;
+            proxy_hide_header X-Request-Id;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout    30s;
+
+            location /api/catalogue/ { proxy_pass http://catalogue:8080/; }
+            location /api/user/      { proxy_pass http://user:8080/; }
+            location /api/cart/      { proxy_pass http://cart:8080/; }
+            location /api/shipping/  { proxy_pass http://shipping:8080/; }
+            location /api/payment/   { proxy_pass http://payment:8080/; }
+
+            error_page 502 = @bad_gateway;
+            error_page 504 = @gateway_timeout;
+            location @bad_gateway {
+                default_type application/json;
+                return 502 '{"message":"service not reachable (502 Bad Gateway from nginx)"}';
+            }
+            location @gateway_timeout {
+                default_type application/json;
+                return 504 '{"message":"service did not answer in time (504 Gateway Timeout from nginx)"}';
+            }
+
+            location = /health {
+                stub_status on;
+                access_log off;
+            }
+
+            location /images/ {
+                expires 1h;
+                try_files $uri /images/placeholder.jpg;
+            }
+
+            location /assets/ {
+                expires max;
+                try_files $uri =404;
+            }
+
+            location / {
+                expires -1;
+                try_files $uri $uri/ /index.html;
+            }
+        }
+    }

@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.name }}
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Values.namespace | default .Release.Namespace }}
   labels:
     project: {{ .Values.labels.project }}
     component: {{ .Values.labels.component }}
@@ -29,14 +29,22 @@ spec:
             - name: {{ .Values.service.portName | default "http" }}
               containerPort: {{ .Values.service.targetPort }}
               protocol: TCP
-          envFrom:
-            - configMapRef:
-                name: {{ .Values.name }}
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
           resources:
-            {{- toYaml .Values.resources | nindent 16 }}
+            {{- toYaml .Values.resources | nindent 12 }}
           startupProbe:
-            {{- toYaml .Values.startupProbe | nindent 16 }}
+            {{- toYaml .Values.startupProbe | nindent 12 }}
           livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 16 }}
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 16 }}
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: {{ .Values.name }}
+            items:
+              - key: nginx.conf
+                path: nginx.conf

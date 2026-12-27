@@ -1,0 +1,56 @@
+name: frontend
+namespace: roboshop
+
+replicaCount: 1
+
+image:
+  repository: krishna226/frontend
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+labels:
+  project: roboshop
+  component: frontend
+  tier: frontend
+
+service:
+  name: frontend
+  type: LoadBalancer
+  port: 80
+  targetPort: 80
+  portName: http
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "128Mi"
+  limits:
+    cpu: "75m"
+    memory: "256Mi"
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: 80
+  failureThreshold: 30
+  periodSeconds: 10
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 80
+  initialDelaySeconds: 20
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 80
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
