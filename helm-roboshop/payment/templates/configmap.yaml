@@ -3,9 +3,14 @@ kind: ConfigMap
 metadata:
   name: {{ .Values.name }}
   namespace: {{ .Values.namespace | default .Release.Namespace }}
+  labels:
+    project: {{ .Values.labels.project }}
+    component: {{ .Values.labels.component }}
+    tier: {{ .Values.labels.tier }}
 data:
-  MONGO_URL: {{ .Values.config.MONGO_URL | quote }}
-  REDIS_URL: {{ .Values.config.REDIS_URL | quote }}
-
-
-
+  CART_HOST: {{ .Values.config.CART_HOST | quote }}
+  CART_PORT: {{ .Values.config.CART_PORT | quote }}
+  USER_HOST: {{ .Values.config.USER_HOST | quote }}
+  USER_PORT: {{ .Values.config.USER_PORT | quote }}
+  AMQP_HOST: {{ .Values.config.AMQP_HOST | quote }}
+  AMQP_USER: {{ .Values.config.AMQP_USER | quote }}

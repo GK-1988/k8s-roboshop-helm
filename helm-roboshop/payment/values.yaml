@@ -1,0 +1,75 @@
+namespace: roboshop
+
+name: payment
+
+replicaCount: 1
+
+image:
+  repository: krishna226/payment
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+labels:
+  project: roboshop
+  component: payment
+  tier: app
+
+service:
+  name: payment
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  portName: http
+
+config:
+  CART_HOST: "cart"
+  CART_PORT: "8080"
+  USER_HOST: "user"
+  USER_PORT: "8080"
+  AMQP_HOST: "rabbitmq"
+  AMQP_USER: "roboshop"
+  AMQP_PASS: "roboshop123"
+
+secret:
+  AMQP_PASS: "roboshop123"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  failureThreshold: 30
+  periodSeconds: 10
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  failureThreshold: 3
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  failureThreshold: 3
+  periodSeconds: 10
+  initialDelaySeconds: 5    
+
+
+
+
