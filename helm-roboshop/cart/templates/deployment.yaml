@@ -20,26 +20,23 @@ spec:
         project: {{ .Values.labels.project }}
         component: {{ .Values.labels.component }}
         tier: {{ .Values.labels.tier }}
-    spec:    
+    spec:
       containers:
         - name: {{ .Values.name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: {{ .Values.service.portName | default "http" }}
-            - containerPort: {{ .Values.service.targetPort }}
-        envFrom:
-          - configMapRef:
-              name: {{ .Values.name }}
-        resources:
+              containerPort: {{ .Values.service.targetPort }}
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.name }}
+          resources:
             {{- toYaml .Values.resources | nindent 12 }}
-        startupProbe:
-            {{- toYaml .Values.startupProbe | nindent 12 }}          
-        livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}            
-        readinessProbe:
+          startupProbe:
+            {{- toYaml .Values.startupProbe | nindent 12 }}
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
             {{- toYaml .Values.readinessProbe | nindent 12 }}
-            
-       
-        
-          
