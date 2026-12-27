@@ -49,26 +49,28 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
 
 startupProbe:
-  httpGet:
-    path: /health
+  tcpSocket:
     port: 8080
   failureThreshold: 30
   periodSeconds: 10
+  timeoutSeconds: 5
 
 livenessProbe:
-  httpGet:
-    path: /health
+  tcpSocket:
     port: 8080
   failureThreshold: 3
   periodSeconds: 10
+  timeoutSeconds: 5
 
 readinessProbe:
-  httpGet:
-    path: /health
+  tcpSocket:
     port: 8080
   failureThreshold: 3
   periodSeconds: 10
-  initialDelaySeconds: 5    
+  initialDelaySeconds: 5
+  timeoutSeconds: 5   
+
+ 
 
 
 
